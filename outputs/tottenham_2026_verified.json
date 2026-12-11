@@ -1,0 +1,40 @@
+{
+  "as_of": "2026-12-11",
+  "league_position": 10,
+  "record": "5W-5D-4L",
+  "points": 20,
+  "goals_for": 16,
+  "goals_against": 13,
+  "xg_total": 18.5,
+  "xg_rank": 15,
+  "xga_total": 14.87,
+  "xga_rank": 2,
+  "cross_val_r": {
+    "xg": 0.9984,
+    "xga": 0.9996
+  },
+  "early_gw1_6": {
+    "pts": 3,
+    "ppg": 0.5,
+    "xg": 1.11,
+    "xga": 1.43,
+    "xgd": -0.32,
+    "xpts": 7.85,
+    "p_le_act_pct": 6.18
+  },
+  "recent_gw7_14": {
+    "pts": 17,
+    "ppg": 2.12,
+    "xg": 1.48,
+    "xga": 0.79,
+    "xgd": 0.7,
+    "xpts": 13.8,
+    "p_ge_act_pct": 19.27
+  },
+  "top4_ucl_odds_pct": {
+    "season_avg": 14.01,
+    "gw7_14_structure": 42.72,
+    "jan_striker_healthy_core": 73.56,
+    "early_relapse": 1.02
+  }
+}

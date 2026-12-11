@@ -1,0 +1,5 @@
+scenario,sp_xG,sp_xGA,mean_pts,p10_pts,p90_pts,med_rank,top4_ucl_pct,top5_pct,top6_eur_pct,top7_pct,bottom_half_pct
+A_Season_Avg_Pace,1.32,1.06,56.2,48,64,8,14.01,22.58,33.37,44.63,22.59
+B_GW7_14_True_Structure,1.48,0.88,62.2,54,70,5,42.72,55.65,68.24,78.31,4.59
+C_Jan_Striker_Plus_Healthy_Core,1.82,0.88,67.3,59,75,3,73.56,83.23,89.94,94.35,0.65
+D_Early_GW1_6_Relapse,1.15,1.38,48.0,40,56,13,1.02,2.42,4.43,7.83,70.51

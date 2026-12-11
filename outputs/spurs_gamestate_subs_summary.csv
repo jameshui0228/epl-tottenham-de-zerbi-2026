@@ -1,0 +1,11 @@
+era,game_state,n,avg_min,mean_dNet,ci_low,ci_high,p_val
+DeZerbi_2526,Tied_or_Leading,18,74.3,0.39,-1.33,2.0,0.662
+DeZerbi_2526,Trailing,7,67.6,1.71,1.29,2.29,0.0
+DeZerbi_2627_Early,Tied_or_Leading,15,65.4,-0.6,-2.27,1.07,0.505
+DeZerbi_2627_Early,Trailing,13,74.8,0.69,-0.46,1.77,0.238
+DeZerbi_2627_Recent,Tied_or_Leading,31,71.7,-0.65,-1.52,0.32,0.188
+DeZerbi_2627_Recent,Trailing,1,83.0,8.0,,,
+Frank_2526,Tied_or_Leading,47,74.0,0.89,0.04,1.77,0.043
+Frank_2526,Trailing,54,71.7,1.37,0.52,2.26,0.001
+Tudor_2526,Tied_or_Leading,5,53.3,2.0,1.2,2.8,0.0
+Tudor_2526,Trailing,15,70.8,2.2,0.6,3.93,0.005
