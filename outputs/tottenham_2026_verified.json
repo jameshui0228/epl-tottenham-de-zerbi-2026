@@ -1,5 +1,6 @@
 {
   "as_of": "2026-12-11",
+  "version": "2.0-practitioner",
   "league_position": 10,
   "record": "5W-5D-4L",
   "points": 20,
@@ -13,23 +14,70 @@
     "xg": 0.9984,
     "xga": 0.9996
   },
-  "early_gw1_6": {
-    "pts": 3,
-    "ppg": 0.5,
-    "xg": 1.11,
-    "xga": 1.43,
-    "xgd": -0.32,
-    "xpts": 7.85,
-    "p_le_act_pct": 6.18
+  "buildup_fingerprint": {
+    "long_ball_pct_tudor_to_dz2627": [
+      15.1,
+      7.5
+    ],
+    "opp_xg_per_shot_tudor_to_dz": [
+      0.139,
+      0.082
+    ],
+    "crosses_per_100p_frank_to_recent": [
+      4.94,
+      3.47
+    ]
   },
-  "recent_gw7_14": {
-    "pts": 17,
-    "ppg": 2.12,
-    "xg": 1.48,
-    "xga": 0.79,
-    "xgd": 0.7,
-    "xpts": 13.8,
-    "p_ge_act_pct": 19.27
+  "deconfounded_sos": {
+    "gw2_6_sos_xgd": 0.16,
+    "gw7_14_pure_11v11_sos_xgd": 0.22,
+    "permutation_p_value_14g": 0.109,
+    "pure_11v11_4231_sos_xgd": 1.06,
+    "pure_11v11_433_sos_xgd": -0.7
+  },
+  "pure_11v11_lineups": {
+    "solanke_kudus_4g": {
+      "xg": 1.67,
+      "xga": 0.74,
+      "xgd": 0.93
+    },
+    "solanke_start_6g": {
+      "xg": 1.49,
+      "xga": 0.87,
+      "xgd": 0.62
+    },
+    "marmoush_lone9_5g": {
+      "xg": 0.83,
+      "xga": 0.98,
+      "xgd": -0.15
+    },
+    "udogie_4g": {
+      "xg": 1.46,
+      "xga": 0.76,
+      "xgd": 0.7
+    },
+    "robertson_ex_gw1_7g": {
+      "xg": 1.03,
+      "xga": 1.02,
+      "xgd": 0.02
+    }
+  },
+  "practitioner_alerts": {
+    "assisted_shots_total": 150,
+    "through_balls_total": 3,
+    "through_ball_pct": 2.0,
+    "opp_setpiece_shot_share_11v11_shift": [
+      19.4,
+      27.7
+    ],
+    "opp_header_shot_share_11v11_shift": [
+      11.3,
+      24.6
+    ],
+    "spurs_median_shot_dist_m_shift": [
+      18.5,
+      16.7
+    ]
   },
   "top4_ucl_odds_pct": {
     "season_avg": 14.01,

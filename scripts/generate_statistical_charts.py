@@ -1,4 +1,4 @@
-"""Generate clean, high-readability statistical charts fig5–fig8 (The Athletic / KU-SDA style)."""
+"""Generate v2.0 practitioner-grade statistical charts fig5–fig8 (de-confounded 11v11, feeders, Opta micro-roles)."""
 from pathlib import Path
 import warnings
 import numpy as np
@@ -29,121 +29,174 @@ C_AMBER = "#D97706"
 C_SLATE = "#64748B"
 C_BG = "#F8FAFC"
 
-onoff = pd.read_csv(OUT / "spurs_2627_player_onoff.csv")
+cc = pd.read_csv(OUT / "spurs_2627_lineup_combos_deconfounded.csv")
+feed = pd.read_csv(OUT / "spurs_2627_shot_creation_feeders.csv")
+roles = pd.read_csv(OUT / "spurs_2627_opta_micro_roles.csv")
 yoy = pd.read_csv(OUT / "spurs_yoy_bps90.csv")
-goals = pd.read_csv(OUT / "spurs_67_goals_taxonomy.csv")
 mc_scen = pd.read_csv(OUT / "spurs_mc_season_scenarios.csv")
 mc_npz = np.load(OUT / "spurs_mc_dists.npz")
 gaunt = pd.read_csv(OUT / "spurs_dec_gauntlet_5matches.csv")
 sens = pd.read_csv(OUT / "spurs_xg_lift_sensitivity.csv")
 
 # =============================================================================
-# FIG 5: Focused 8-Row Lineup Gravity + Clean Player Efficiency Scatter
+# FIG 5: DE-CONFOUNDED PURE 11v11 LINEUP GRAVITY + SHOT-CREATION FEEDERS (N=150)
 # =============================================================================
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.0, 5.8), dpi=260, gridspec_kw={"width_ratios": [1.12, 1.0]})
-fig.subplots_adjust(left=0.19, right=0.97, top=0.81, bottom=0.14, wspace=0.24)
-fig.suptitle("공격 15위의 해답: 솔란케의 ‘중력’과 마르무시 단독 9번의 함정",
-             fontsize=15.2, fontweight="bold", color=C_NAVY, y=0.95)
-fig.text(0.5, 0.885,
-         "좌측: 핵심 선발 조합별 팀 기대득점(xG)·순기대득실차(xGD)  |  우측: 핵심 선수 90분당 공격기여(xGI/90) vs Opta BPS/90",
-         ha="center", fontsize=9.8, color=C_SLATE)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.9), dpi=260, gridspec_kw={"width_ratios": [1.14, 1.05]})
+fig.subplots_adjust(left=0.20, right=0.97, top=0.80, bottom=0.14, wspace=0.28)
+fig.suptitle("교란 제거(순수 11v11) 조합별 지배력과 ‘스루패스 사막(150회 중 3회)’의 실체",
+             fontsize=14.6, fontweight="bold", color=C_NAVY, y=0.95)
+fig.text(0.5, 0.882,
+         "좌측: 상대 초반 퇴장(9R·12R)·개막전 교란을 제거한 순수 11v11 조합 지표  |  우측: 14경기 150개 슈팅 기회 창출자(Key Pass) 순위",
+         ha="center", fontsize=9.5, color=C_SLATE)
 
-sel_rows = [
-    ("최근 4-2-3-1 주력 (5G)", 1.95, 1.41),
-    ("솔란케 + 쿠두스 동반 (6G)", 1.92, 1.28),
-    ("솔란케 최전방 선발 (8G)", 1.72, 0.96),
-    ("18세 윌리엄스-바넷 (3G)", 1.56, 0.81),
-    ("LB: 우도기 선발 (4G)", 1.46, 0.70),
-    ("LB: 로버트슨 선발 (10G)", 1.27, 0.08),
-    ("마르무시 단독 9번 (5G)", 0.83, -0.15),
-    ("최근 4-3-3 실험 (2G)", 0.61, -0.80),
+# Left: Strict De-confounded Pure 11v11 Combos!
+sel_clean = [
+    ("최근 4-2-3-1 순수 11v11 (3G)", 1.64, 1.02),
+    ("솔란케 + 쿠두스 11v11 (4G)", 1.67, 0.93),
+    ("LB: 우도기 선발 11v11 (4G)", 1.46, 0.70),
+    ("솔란케 최전방 11v11 (6G)", 1.49, 0.62),
+    ("LB: 로버트슨 11v11·1R제외 (7G)", 1.03, 0.02),
+    ("마르무시 단독 9번 11v11 (5G)", 0.83, -0.15),
+    ("최근 4-3-3 실험 11v11 (2G)", 0.61, -0.80),
 ]
-y = np.arange(len(sel_rows))
+y = np.arange(len(sel_clean))
 h = 0.36
 ax1.set_facecolor(C_BG)
 ax1.grid(True, axis="x", ls="--", alpha=0.28, color="#94A3B8")
 ax1.axvline(0, color="#334155", lw=1.1)
 
-xgs = [r[1] for r in sel_rows]
-xgds = [r[2] for r in sel_rows]
-ax1.barh(y - h/2, xgs, height=h, color=C_NAVY, alpha=0.75, label="팀 기대득점 (xG/G)")
+xgs = [r[1] for r in sel_clean]
+xgds = [r[2] for r in sel_clean]
+ax1.barh(y - h/2, xgs, height=h, color=C_NAVY, alpha=0.76, label="팀 기대득점 (xG/G)")
 ax1.barh(y + h/2, xgds, height=h, color=[C_TEAL if v >= 0 else C_RED for v in xgds], alpha=0.92, label="팀 순기대득실차 (xGD/G)")
 
-for i, (lbl, xg, xgd) in enumerate(sel_rows):
-    ax1.text(xg + 0.04, i - h/2, f"xG {xg:.2f}", va="center", ha="left", fontsize=8.6, color=C_NAVY, fontweight="bold")
+for i, (lbl, xg, xgd) in enumerate(sel_clean):
+    ax1.text(xg + 0.04, i - h/2, f"xG {xg:.2f}", va="center", ha="left", fontsize=8.5, color=C_NAVY, fontweight="bold")
     ax1.text(xgd + (0.04 if xgd >= 0 else -0.04), i + h/2, f"{xgd:+.2f}", va="center",
-             ha="left" if xgd >= 0 else "right", fontsize=8.6, fontweight="bold", color=C_TEAL if xgd >= 0 else C_RED)
+             ha="left" if xgd >= 0 else "right", fontsize=8.5, fontweight="bold", color=C_TEAL if xgd >= 0 else C_RED)
 
 ax1.set_yticks(y)
-ax1.set_yticklabels([r[0] for r in sel_rows], fontsize=9.2, fontweight="bold", color="#1E293B")
+ax1.set_yticklabels([r[0] for r in sel_clean], fontsize=8.9, fontweight="bold", color="#1E293B")
 ax1.invert_yaxis()
-ax1.set_xlim(-1.18, 2.52)
-ax1.set_xlabel("경기당 골 기대치 (xG · xGD)", fontsize=9.8, fontweight="bold", color=C_NAVY)
-ax1.set_title("① 포메이션·선발 조합별 공수 지배력", fontsize=11.0, fontweight="bold", color=C_NAVY, pad=10)
-ax1.legend(loc="lower right", fontsize=8.6, frameon=True, facecolor="white")
-ax1.tick_params(axis="x", labelsize=9.0)
+ax1.set_xlim(-1.18, 2.22)
+ax1.set_xlabel("순수 11v11 경기당 골 기대치 (xG · xGD)", fontsize=9.5, fontweight="bold", color=C_NAVY)
+ax1.set_title("① 순수 11v11 통제 조합별 지배력 (거품 제거)", fontsize=10.8, fontweight="bold", color=C_NAVY, pad=10)
+ax1.legend(loc="lower right", fontsize=8.4, frameon=True, facecolor="white")
+ax1.tick_params(axis="x", labelsize=8.8)
 
-# Right: Clean Scatter labeling ONLY the 9 headline players!
-ax2.set_facecolor(C_BG)
-ax2.grid(True, ls="--", alpha=0.28, color="#94A3B8")
-ax2.axhspan(28.5, 36.5, color=C_TEAL, alpha=0.09)
-ax2.text(0.03, 35.4, "후반기 급부상 핵심 엔진\n매디슨(33.6) · 18세 윌리엄스-바넷(30.1)",
-         ha="left", va="top", fontsize=8.8, fontweight="bold", color=C_TEAL)
+# Right: Top 10 Real Shot-Creation Feeders (Open-Play vs Set-Piece Key Passes!)
+f_top = feed.groupby("assister").agg(
+    tot=("gw", "count"),
+    op=("is_setpiece", lambda s: (~s).sum()),
+    sp=("is_setpiece", "sum"),
+    tb=("is_throughball", "sum")
+).sort_values("tot", ascending=False).head(10).reset_index()
 
-focus_p = {
-    "Maddison": ("매디슨", (-10, -16), "center"),
-    "Williams-Barnett": ("윌리엄스-바넷(18세)", (-10, -18), "right"),
-    "Solanke": ("솔란케", (0, -18), "center"),
-    "Kudus": ("쿠두스", (10, 6), "left"),
-    "Robertson": ("로버트슨(4도움)", (-10, 8), "right"),
-    "Sávio": ("사비뉴(부상)", (8, 4), "left"),
-    "Udogie": ("우도기", (10, 4), "left"),
-    "Tonali": ("토날리(£100M)", (10, -12), "left"),
-    "Marmoush": ("마르무시", (-6, -18), "center"),
+kr_feed = {
+    "Andy Robertson": "로버트슨 (LB)", "Mohammed Kudus": "쿠두스 (RW)",
+    "Mateus Fernandes": "M.페르난데스 (CM)", "Jan Paul van Hecke": "판 헤케 (CB!)",
+    "Sandro Tonali": "토날리 (DM)", "Sávio": "사비뉴 (355'·부상)",
+    "Mathys Tel": "텔 (LW·부상)", "Dominic Solanke": "솔란케 (#9)",
+    "Omar Marmoush": "마르무시 (FW)", "Pedro Porro": "페드로 포로 (RB)"
 }
-pos_col = {"FWD": C_RED, "MID": C_NAVY, "DEF": C_TEAL}
-sub_p = onoff[onoff["pos"].isin(["FWD", "MID", "DEF"]) & (onoff["mins"] >= 230)]
-for _, r in sub_p.iterrows():
-    nm = r["player"]
-    is_f = nm in focus_p
-    col = pos_col.get(r["pos"], C_SLATE) if is_f else "#CBD5E1"
-    sz = max(75, r["recent_mins"] * 0.36) if is_f else 50
-    ax2.scatter(r["xGI90"], r["BPS90"], s=sz, c=col, alpha=0.90 if is_f else 0.55,
-                edgecolors="#0F172A" if is_f else "white", lw=1.2 if is_f else 0.6, zorder=5 if is_f else 3)
-    if is_f:
-        lbl, off, ha = focus_p[nm]
-        ax2.annotate(lbl, (r["xGI90"], r["BPS90"]), xytext=off, textcoords="offset points", ha=ha,
-                     fontsize=8.8, fontweight="bold",
-                     color=C_RED if nm == "Marmoush" else (C_TEAL if nm in ("Maddison", "Williams-Barnett") else "#1E293B"))
+yf = np.arange(len(f_top))
+ax2.set_facecolor(C_BG)
+ax2.grid(True, axis="x", ls="--", alpha=0.28, color="#94A3B8")
 
-ax2.set_xlim(0.0, 0.64)
-ax2.set_ylim(13.5, 36.5)
-ax2.set_xlabel("90분당 기대공격포인트 (xG + xA / 90)", fontsize=9.8, fontweight="bold", color=C_NAVY)
-ax2.set_ylabel("90분당 Opta 종합 영향력 (BPS/90)", fontsize=9.8, fontweight="bold", color=C_NAVY)
-ax2.set_title("② 핵심 선수 효율 vs 종합 영향력 (원 크기=최근 출전)", fontsize=10.8, fontweight="bold", color=C_NAVY, pad=10)
-ax2.legend(handles=[
-    patches.Patch(color=C_RED, label="공격수"),
-    patches.Patch(color=C_NAVY, label="미드필더"),
-    patches.Patch(color=C_TEAL, label="수비수"),
-], loc="lower right", fontsize=8.5, frameon=True, facecolor="white")
-ax2.tick_params(labelsize=9.0)
+ax2.barh(yf, f_top["op"], height=0.62, color=C_TEAL, alpha=0.90, label="오픈플레이 기회 창출")
+ax2.barh(yf, f_top["sp"], left=f_top["op"], height=0.62, color=C_NAVY, alpha=0.80, label="세트피스 기회 창출")
 
-fig.text(0.97, 0.02, "Data: Official FPL Opta (565 Player-Match Logs, GW1–14) & ESPN Starting XIs | KU-SDA 분석",
-         ha="right", fontsize=8.2, color=C_SLATE)
+for i, r in f_top.iterrows():
+    extra = " (100% 오픈!)" if r["assister"] == "Jan Paul van Hecke" else (" (부상 전)" if r["assister"] == "Sávio" else "")
+    ax2.text(r["tot"] + 0.35, i, f"{int(r['tot'])}회{extra}", va="center", ha="left",
+             fontsize=8.3, fontweight="bold",
+             color=C_TEAL if r["assister"] == "Jan Paul van Hecke" else ("#C8102E" if r["assister"] == "Sávio" else "#1E293B"))
+
+ax2.text(23.5, 8.7, "핵심 병목 경고\n150개 찬스 중 스루패스 단 3회(2.0%)\n솔란케 향한 3회+ 연결 페어 0쌍!",
+         ha="right", va="bottom", fontsize=8.1, fontweight="bold", color=C_RED,
+         bbox=dict(boxstyle="round,pad=0.26", fc="white", ec=C_RED, lw=0.9))
+
+ax2.set_yticks(yf)
+ax2.set_yticklabels([kr_feed.get(a, a) for a in f_top["assister"]], fontsize=8.8, fontweight="bold", color="#1E293B")
+ax2.invert_yaxis()
+ax2.set_xlim(0, 24.5)
+ax2.set_xlabel("26/27 EPL 14경기 슈팅 연결 키패스 (회)", fontsize=9.5, fontweight="bold", color=C_NAVY)
+ax2.set_title("② 누가 슈팅을 만드는가: CB 판 헤케 4위 · 사비뉴 공백", fontsize=10.6, fontweight="bold", color=C_NAVY, pad=10)
+ax2.legend(loc="center right", bbox_to_anchor=(0.98, 0.56), fontsize=8.2, frameon=True, facecolor="white")
+ax2.tick_params(axis="x", labelsize=8.8)
+
+fig.text(0.97, 0.018, "Data: ESPN Commentary Assisted-Shot Chains (N=150) & Official FPL Opta 11v11 Controls | KU-SDA 분석",
+         ha="right", fontsize=8.0, color=C_SLATE)
 fig.savefig(OUT / "fig5_lineup_gravity_and_attack_bottleneck.png", dpi=260)
 plt.close(fig)
 
 # =============================================================================
-# FIG 6: YoY BPS/90 Surge (15 of 18 Up) + 3-Stage Scored Goal Evolution
+# FIG 6: PRACTITIONER ROLE MATRIX (DEF ACTIONS vs CREATIVITY+THREAT) + YoY BPS/90
 # =============================================================================
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.0, 6.1), dpi=260, gridspec_kw={"width_ratios": [1.18, 1.0]})
-fig.subplots_adjust(left=0.14, right=0.97, top=0.80, bottom=0.12, wspace=0.24)
-fig.suptitle("선수단 집단 반등(18명 중 15명 상승)과 26/27 득점 경로의 진화",
-             fontsize=15.2, fontweight="bold", color=C_NAVY, y=0.95)
-fig.text(0.5, 0.885,
-         "좌측: 지난 시즌 대비 Opta BPS/90 변화 (수비·GK 전원 상승, 마르무시만 급락)  |  우측: 오픈플레이 박스 안 득점 해금 과정",
-         ha="center", fontsize=9.7, color=C_SLATE)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 6.0), dpi=260, gridspec_kw={"width_ratios": [1.08, 1.08]})
+fig.subplots_adjust(left=0.07, right=0.97, top=0.80, bottom=0.13, wspace=0.28)
+fig.suptitle("실무자용 스쿼드 역할 지도: 수비 기여 × 공격 창출·위협 & 시즌별 반등",
+             fontsize=14.8, fontweight="bold", color=C_NAVY, y=0.95)
+fig.text(0.5, 0.882,
+         "좌측: Opta 90분당 수비 행동(리커버리+태클+CBI) vs 공격 지수(창출+위협)  |  우측: 지난 시즌 대비 BPS/90 (18명 중 15명 상승)",
+         ha="center", fontsize=9.5, color=C_SLATE)
 
+# Left: Opta Practitioner Role Matrix (Outfield players only so GK Kinsky doesn't skew 0 attack!)
+of = roles[roles["pos"] != "GK"].copy()
+of["att_idx"] = of["creat90"] + of["threat90"]
+
+ax1.set_facecolor(C_BG)
+ax1.grid(True, ls="--", alpha=0.28, color="#94A3B8")
+ax1.axvline(of["def_act90"].median(), color="#94A3B8", lw=1.0, ls="--")
+ax1.axhline(of["att_idx"].median(), color="#94A3B8", lw=1.0, ls="--")
+
+ax1.text(17.1, 82.5, "공수 만능 축\n(압박 + 창출)", ha="right", va="top", fontsize=8.3, fontweight="bold", color=C_TEAL)
+ax1.text(3.9, 82.5, "공격 특화\n(창출·피니셔)", ha="left", va="top", fontsize=8.3, fontweight="bold", color=C_NAVY)
+
+pos_col = {"FWD": C_RED, "MID": C_NAVY, "DEF": C_TEAL}
+role_lbls = {
+    "Sávio": ("사비뉴(창출 1위)", (9, 0), "left"),
+    "Williams-Barnett": ("윌리엄스-바넷(위협 1위)", (9, 0), "left"),
+    "Maddison": ("매디슨", (9, 2), "left"),
+    "Tel": ("텔", (-8, 2), "right"),
+    "Solanke": ("솔란케(CBI 2.22)", (-2, -16), "center"),
+    "Kudus": ("쿠두스(리커버리 1위)", (6, 10), "left"),
+    "Robertson": ("로버트슨", (-2, 10), "center"),
+    "Fernandes": ("M.페르난데스(£85M)", (10, -1), "left"),
+    "Gallagher": ("갤러거", (-4, 10), "right"),
+    "Marmoush": ("마르무시", (0, -16), "center"),
+    "Tonali": ("토날리(£100M)", (-10, -2), "right"),
+    "Van Hecke": ("판 헤케(CB)", (10, -1), "left"),
+    "Bentancur": ("벤탕쿠르", (0, 10), "center"),
+    "Senesi": ("세네시", (-4, 10), "center"),
+    "Van de Ven": ("판 더 펜", (0, -14), "center"),
+    "Udogie": ("우도기", (-10, 1), "right"),
+}
+for _, r in of.iterrows():
+    nm = r["player"]
+    col = pos_col.get(r["pos"], C_SLATE)
+    is_hi = nm in ("Fernandes", "Kudus", "Williams-Barnett", "Sávio", "Maddison", "Solanke", "Marmoush", "Van Hecke", "Tonali")
+    ax1.scatter(r["def_act90"], r["att_idx"], s=110 if is_hi else 65, c=col,
+                alpha=0.90 if is_hi else 0.65, edgecolors="#0F172A" if is_hi else "white", lw=1.1 if is_hi else 0.7, zorder=5 if is_hi else 4)
+    if nm in role_lbls:
+        lbl, off, ha = role_lbls[nm]
+        ax1.annotate(lbl, (r["def_act90"], r["att_idx"]), xytext=off, textcoords="offset points", ha=ha,
+                     fontsize=8.0 if is_hi else 7.6, fontweight="bold" if is_hi else "normal",
+                     color=C_RED if nm == "Marmoush" else (C_TEAL if nm in ("Fernandes", "Kudus", "Van Hecke") else "#1E293B"))
+
+ax1.set_xlim(3.4, 17.6)
+ax1.set_ylim(4, 85)
+ax1.set_xlabel("90분당 수비 행동 (리커버리 + 태클 + CBI)", fontsize=9.5, fontweight="bold", color=C_NAVY)
+ax1.set_ylabel("90분당 공격 지수 (Opta Creativity + Threat)", fontsize=9.5, fontweight="bold", color=C_NAVY)
+ax1.set_title("① 필드 플레이어 18인 전술 역할 분담표 (GW1–14)", fontsize=10.8, fontweight="bold", color=C_NAVY, pad=10)
+ax1.legend(handles=[
+    patches.Patch(color=C_RED, label="공격수"),
+    patches.Patch(color=C_NAVY, label="미드필더"),
+    patches.Patch(color=C_TEAL, label="수비수"),
+], loc="upper right", bbox_to_anchor=(0.98, 0.84), fontsize=8.0, frameon=True, facecolor="white")
+ax1.tick_params(labelsize=8.8)
+
+# Right: YoY BPS/90 (18 players) + Marmoush GW7-14 Threat rebound callout!
 yoy_s = yoy.sort_values("delta_bps90", ascending=True).reset_index(drop=True)
 kr_yoy = {
     "Marmoush": "마르무시 [FWD]", "Bentancur": "벤탕쿠르 [MID]", "Tonali": "토날리 [MID]",
@@ -156,78 +209,37 @@ kr_yoy = {
 y_pos = np.arange(len(yoy_s))
 cols_y = [C_RED if v < -1.0 else (C_SLATE if abs(v) <= 0.5 else (C_TEAL if p in ("DEF", "GK") else C_NAVY))
           for v, p in zip(yoy_s["delta_bps90"], yoy_s["pos"])]
-ax1.set_facecolor(C_BG)
-ax1.grid(True, axis="x", ls="--", alpha=0.28, color="#94A3B8")
-ax1.axvline(0, color="#334155", lw=1.0)
-ax1.barh(y_pos, yoy_s["delta_bps90"], height=0.68, color=cols_y, alpha=0.90)
+ax2.set_facecolor(C_BG)
+ax2.grid(True, axis="x", ls="--", alpha=0.28, color="#94A3B8")
+ax2.axvline(0, color="#334155", lw=1.0)
+ax2.barh(y_pos, yoy_s["delta_bps90"], height=0.68, color=cols_y, alpha=0.90)
 
 for i, r in yoy_s.iterrows():
     v = r["delta_bps90"]
-    ax1.text(v + (0.28 if v >= 0 else -0.28), i, f"{v:+.1f}", va="center",
-             ha="left" if v >= 0 else "right", fontsize=8.4, fontweight="bold",
+    ax2.text(v + (0.28 if v >= 0 else -0.28), i, f"{v:+.1f}", va="center",
+             ha="left" if v >= 0 else "right", fontsize=8.2, fontweight="bold",
              color=C_RED if v < -1 else "#1E293B")
 
-ax1.axhspan(-0.5, 0.5, color=C_RED, alpha=0.10)
-ax1.annotate("유일한 급락(-7.2)\n단독 9번 기용 여파", xy=(-7.2, 0.45), xytext=(-7.8, 3.6),
-             fontsize=8.6, fontweight="bold", color=C_RED,
-             arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.0),
-             bbox=dict(boxstyle="round,pad=0.24", fc="white", ec=C_RED, lw=0.9))
+ax2.axhspan(-0.5, 0.5, color=C_RED, alpha=0.10)
+ax2.annotate("단독 9번 기용으로 -7.2 급락\n(단, 최근 Threat 14.4→27.2 반등)", xy=(-7.2, 0.45), xytext=(-9.1, 4.3),
+             fontsize=8.0, fontweight="bold", color=C_RED,
+             arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.9),
+             bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_RED, lw=0.8))
 
-ax1.set_yticks(y_pos)
-ax1.set_yticklabels([kr_yoy.get(x, x) for x in yoy_s["player"]], fontsize=8.6, color="#1E293B")
-ax1.set_xlim(-9.6, 12.8)
-ax1.set_xlabel("25/26 대비 26/27 Opta BPS/90 증감", fontsize=9.6, fontweight="bold", color=C_NAVY)
-ax1.set_title("① 25/26 → 26/27 선수별 BPS/90 (18명 중 15명↑)", fontsize=10.8, fontweight="bold", color=C_NAVY, pad=10)
-ax1.legend(handles=[
+ax2.set_yticks(y_pos)
+ax2.set_yticklabels([kr_yoy.get(x, x) for x in yoy_s["player"]], fontsize=8.3, color="#1E293B")
+ax2.set_xlim(-9.8, 12.8)
+ax2.set_xlabel("25/26 대비 26/27 Opta BPS/90 증감", fontsize=9.5, fontweight="bold", color=C_NAVY)
+ax2.set_title("② 25/26 → 26/27 선수별 BPS/90 (18명 중 15명↑)", fontsize=10.8, fontweight="bold", color=C_NAVY, pad=10)
+ax2.legend(handles=[
     patches.Patch(color=C_TEAL, label="수비·GK (전원↑)"),
     patches.Patch(color=C_NAVY, label="미드필더·공격수↑"),
     patches.Patch(color=C_RED, label="하락"),
-], loc="lower right", fontsize=8.2, frameon=True, facecolor="white")
-ax1.tick_params(axis="x", labelsize=9.0)
+], loc="lower right", fontsize=8.0, frameon=True, facecolor="white")
+ax2.tick_params(axis="x", labelsize=8.8)
 
-# Right: 3-Stage Scored Goal Evolution (legend neatly placed at top outside bars!)
-epl_g = goals[goals["league"] == "eng.1"].copy()
-g26_sc = epl_g[(epl_g["season"] == 2026) & (epl_g["side"] == "SPURS")].copy()
-g26_sc["subphase"] = np.where(g26_sc["gw"] <= 6, "초반 GW1–6\n(6G · 3골)",
-                     np.where(g26_sc["gw"] <= 10, "전환기 GW7–10\n(4G · 7골)", "완성기 GW11–14\n(4G · 6골)"))
-cats_sc = ["OpenPlay_Box", "OutsideBox_Long", "SetPiece_Corner", "SetPiece_FK", "Own_Goal"]
-cat_kr = {"OpenPlay_Box": "오픈플레이 박스 안", "OutsideBox_Long": "박스 밖 중거리", "SetPiece_Corner": "코너킥", "SetPiece_FK": "프리킥", "Own_Goal": "자책골"}
-cat_col = {"OpenPlay_Box": C_TEAL, "OutsideBox_Long": C_AMBER, "SetPiece_Corner": C_NAVY, "SetPiece_FK": "#3B82F6", "Own_Goal": "#94A3B8"}
-phases_ord = ["초반 GW1–6\n(6G · 3골)", "전환기 GW7–10\n(4G · 7골)", "완성기 GW11–14\n(4G · 6골)"]
-ct_sc = pd.crosstab(g26_sc["subphase"], g26_sc["category"]).reindex(index=phases_ord, columns=cats_sc, fill_value=0)
-
-ax2.set_facecolor(C_BG)
-ax2.grid(True, axis="y", ls="--", alpha=0.28, color="#94A3B8")
-x_p = np.arange(3)
-bottom = np.zeros(3)
-for c in cats_sc:
-    vals = ct_sc[c].values
-    ax2.bar(x_p, vals, bottom=bottom, width=0.50, color=cat_col[c], alpha=0.92, label=cat_kr[c], edgecolor="white", lw=1.0)
-    for xi, v in enumerate(vals):
-        if v > 0:
-            ax2.text(xi, bottom[xi] + v / 2, f"{int(v)}골", ha="center", va="center",
-                     fontsize=9.2, fontweight="bold", color="white" if c != "Own_Goal" else "#0F172A")
-    bottom += vals
-
-ax2.annotate("오픈플레이 박스 안 0골!\n(중거리 4 · 코너 2 · 자책 1)", xy=(1, 7.1), xytext=(0.48, 8.7),
-             fontsize=8.6, fontweight="bold", color=C_AMBER, ha="center",
-             arrowprops=dict(arrowstyle="->", color=C_AMBER, lw=1.0),
-             bbox=dict(boxstyle="round,pad=0.24", fc="white", ec=C_AMBER, lw=0.9))
-ax2.annotate("매디슨·윌리엄스-바넷 합류\n→ 박스 안 4골 폭발!", xy=(2, 6.1), xytext=(1.88, 8.4),
-             fontsize=8.6, fontweight="bold", color=C_TEAL, ha="center",
-             arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0),
-             bbox=dict(boxstyle="round,pad=0.24", fc="white", ec=C_TEAL, lw=0.9))
-
-ax2.set_xticks(x_p)
-ax2.set_xticklabels(phases_ord, fontsize=9.2, fontweight="bold", color="#1E293B")
-ax2.set_ylim(0, 11.4)
-ax2.set_ylabel("득점 수 (골)", fontsize=9.6, fontweight="bold", color=C_NAVY)
-ax2.set_title("② 26/27 토트넘 득점 경로의 3단계 진화 (총 16골)", fontsize=10.8, fontweight="bold", color=C_NAVY, pad=10)
-ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.00), ncol=3, fontsize=8.0, frameon=True, facecolor="white")
-ax2.tick_params(axis="y", labelsize=9.0)
-
-fig.text(0.97, 0.02, "Data: Official FPL Opta (25/26 vs 26/27, min>=450 in 25/26) & ESPN Goal Play-by-Play | KU-SDA 분석",
-         ha="right", fontsize=8.2, color=C_SLATE)
+fig.text(0.97, 0.018, "Data: Official FPL Opta (565 Match Logs: Recoveries/Tackles/CBI/Creativity/Threat & YoY BPS) | KU-SDA 분석",
+         ha="right", fontsize=8.0, color=C_SLATE)
 fig.savefig(OUT / "fig6_yoy_bps_and_goal_scoring_shift.png", dpi=260)
 plt.close(fig)
 
@@ -384,4 +396,4 @@ fig.text(0.97, 0.02, "Data: Official FPL Opta 240 Remaining Fixtures (8,000–50
 fig.savefig(OUT / "fig8_dec_gauntlet_and_xg_sensitivity.png", dpi=260)
 plt.close(fig)
 
-print("Redesigned fig5–fig8 cleanly!")
+print("Generated v2.0 fig5–fig8 cleanly!")
